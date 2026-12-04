@@ -1,20 +1,17 @@
-# GH 雷达 · 分享版
+# GH 雷达
 
-> **GH Radar** — a local-first GitHub project radar. 800+ repositories aggregated on your own machine,
-> with Chinese descriptions, filters, search, favorites and RSS feeds.
-> No account, no model weights, no data uploaded. Python standard library + a single HTML file. MIT.
+**一个跑在自己电脑上的 GitHub 项目雷达。** 把 GitHub 搜索按 star 区间分段抓取，在本地聚合成 800+ 个项目的榜单——中文简介、四维筛选、跨榜搜索、收藏、RSS 资讯。不装模型、不用账号、不传任何数据。
 
-一个**双击就能用、也可以随便改**的 GitHub 项目雷达：把 GitHub 搜索按 star 区间分段抓取，
-在本地聚合成 800+ 个项目的榜单，带搜索、筛选、收藏、详情和资讯。
+<sub>GH Radar — a local-first GitHub project radar. 800+ repos with Chinese descriptions, filters, search and RSS. No account, no model weights, no data uploaded. MIT.</sub>
 
-- **纯本地运行**：一个 HTML + 一个只用 Python 标准库的服务，没有后端账号、不上传任何数据；
-- **不带模型权重**：翻译默认「内置词表 + 在线接口」，想更准就自己接本机 Ollama 或任何 OpenAI 兼容接口；
-- **源码全在里面**：样式、逻辑、抓取规则都是明文，改完刷新就生效，不需要编译。
+| ⬇ **[下载 v1.0.0](https://github.com/TNTABC/github-gh-radar/releases/latest)** | ▶ **[30 秒跑起来](#30-秒跑起来)** | ✎ **[想改点什么](#想改点什么)** |
+| :---: | :---: | :---: |
+
+解压后双击 `start.cmd`，就是一个独立窗口。没装 Python 也能直接双击 `index.html`，看 120 条离线快照。
 
 ![界面预览](preview.png)
 
-> 这是「分享版」：**仓库里不含任何模型文件**，整包不到 1 MB（大半是预览图和图标），
-> 拷到 U 盘、发微信、传到 GitHub 都行。
+> **仓库里不含任何模型文件**，整包不到 1 MB（大半是预览图和图标），拷到 U 盘、发微信都能带走。
 
 ---
 
