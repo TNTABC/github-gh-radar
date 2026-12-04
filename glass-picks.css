@@ -1,0 +1,513 @@
+/* =========================================================
+   glass-picks.css — 连体玻璃选择器 v2
+   ---------------------------------------------------------
+   核心结构变化：
+     旧版 = 「按钮」+「独立面板」两块玻璃，中间靠间距相连 → 有空隙、不圆润
+     新版 = 「一个壳 .gp-shell」，按钮与内容同在这个壳里
+            展开时壳自己在长高，圆角一路连续 → 真正连体，不可能有缝
+
+   依赖：无。全部颜色/尺寸走 CSS 变量。
+   兼容：Chrome / Edge 107+、Safari 16+（color-mix、grid 行过渡、backdrop-filter）
+   ========================================================= */
+
+.gp, .gp *{ box-sizing: border-box; }
+
+/* ---------- 1. Token ---------- */
+.gp-group{
+  /* 玻璃 */
+  --gp-fill: rgba(255,252,244,.10);       /* 底：白 10%，不掺底色 */
+  --gp-rim:  rgba(255,252,244,.22);       /* 外圈亮边 */
+  --gp-hi:   rgba(255,252,244,.55);       /* 顶边高光 */
+  --gp-blur: 18px;
+  --gp-sat:  210%;                        /* 饱和度，防发灰的关键 */
+
+  /* 布局 */
+  --gp-gap:  34px;                        /* 单元间距，展开也不互相压 */
+
+  /* 文字与主色 */
+  --gp-ink:    #fff;
+  --gp-accent: #22d3ee;
+
+  /* 动效 */
+  --gp-ease: cubic-bezier(.22,1,.36,1);
+  --gp-dur:  .42s;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gp-gap);
+  padding: 10px 0;
+}
+
+/* ---------- 2. 形状：全部是长圆形 / 柱子 ---------- */
+/* --gp-w/--gp-h/--gp-r  = 收起态（槽位尺寸）
+   --gp-ow/--gp-or      = 展开态（更宽的宽度 + 稍收的圆角）
+   因为外壳是同一个元素，圆角只是数值过渡，不存在接缝 */
+.gp{
+  --gp-w: 120px; --gp-h: 48px; --gp-r: 24px;
+  --gp-ow: 120px; --gp-or: 22px;
+  --gp-oh: var(--gp-h);                    /* 展开后标题段的高度，可单独收紧 */
+  --gp-fs: 12px;
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--gp-w);
+  height: var(--gp-h);
+}
+
+/* 长圆形：标准胶囊 */
+.gp[data-shape="pill"]   { --gp-w:184px; --gp-h:54px;  --gp-r:27px; --gp-ow:184px; --gp-or:26px; --gp-oh:54px; --gp-fs:12.5px; }
+/* 长圆形：短胶囊 */
+.gp[data-shape="pill-sm"]{ --gp-w:136px; --gp-h:52px;  --gp-r:26px; --gp-ow:136px; --gp-or:24px; --gp-oh:52px; --gp-fs:12px; }
+/* 柱子：竖直胶囊，顶底都是半圆；展开时标题段收成一条，把空间让给正文 */
+.gp[data-shape="column"] { --gp-w:96px;  --gp-h:116px; --gp-r:48px; --gp-ow:96px;  --gp-or:34px; --gp-oh:74px; --gp-fs:12px; }
+/* 正圆 */
+.gp[data-shape="round"]  { --gp-w:86px;  --gp-h:86px;  --gp-r:43px; --gp-ow:86px;  --gp-or:32px; --gp-oh:70px; --gp-fs:16px; }
+
+/* ---------- 3. 外壳：唯一的玻璃体 ---------- */
+.gp-shell{
+  position: absolute;
+  top: 0; left: 0; right: 0;               /* 顶边永不移动，只往下长 */
+  width: var(--gp-w);
+  margin-inline: auto;                     /* 变宽时中心不动，左右对称长 */
+  border-radius: var(--gp-r);
+  overflow: hidden;
+
+  border: 1px solid var(--gp-rim);
+  background:
+    /* 顶部反射：高度写死成 ~88px，展开变高时不会跟着摊成一整片雾 */
+    radial-gradient(120% 78px at 24% -16%, rgba(255,252,244,.32), transparent 68%),
+    var(--gp-fill);
+
+  backdrop-filter: blur(var(--gp-blur)) saturate(var(--gp-sat)) brightness(1.04);
+  -webkit-backdrop-filter: blur(var(--gp-blur)) saturate(var(--gp-sat)) brightness(1.04);
+
+  box-shadow:
+    inset 0 1px 0 var(--gp-hi),            /* 顶边最亮 */
+    inset 0 -1px 0 rgba(255,252,244,.10),  /* 底边极弱 */
+    inset 1px 0 0 rgba(255,252,244,.09),   /* 左右各一层极薄 */
+    inset -1px 0 0 rgba(255,252,244,.09),
+    0 14px 34px -14px rgba(0,0,0,.62);
+
+  transition:
+    width var(--gp-dur) var(--gp-ease),
+    border-radius var(--gp-dur) var(--gp-ease),
+    transform .24s var(--gp-ease),
+    box-shadow .3s ease;
+}
+
+/* 彩色发丝边：沿对角走，中段淡出。一个壳 = 一圈连续的边，不会在中间断掉 */
+.gp-shell::before{
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  padding: 1px; pointer-events: none; z-index: 3;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--gp-accent) 88%, #fff) 0%,
+    color-mix(in srgb, var(--gp-accent) 40%, transparent) 22%,
+    transparent 48%,
+    color-mix(in srgb, var(--gp-accent) 26%, transparent) 78%,
+    color-mix(in srgb, var(--gp-accent) 80%, #fff) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: .85;
+}
+
+/* 下半身压暗：从标题段底边往下渐入，保证展开后正文有对比度。
+   收起时高度为 0，不会在按钮底部漏出一条线 */
+.gp-shell::after{
+  content: ""; position: absolute; left: 0; right: 0;
+  top: calc(var(--gp-oh) - 26px); bottom: 0;
+  pointer-events: none; z-index: 0;
+  background: linear-gradient(180deg,
+    transparent 0,
+    transparent 26px,
+    color-mix(in srgb, var(--gp-accent) 34%, rgba(7,9,15,.44)) 100%);
+  opacity: 0;
+  transition: opacity .34s ease;
+}
+.gp.is-open .gp-shell::after{ opacity: 1; }
+
+/* ---------- 4. 按钮（壳里的上半身） ---------- */
+.gp-btn{
+  position: relative; z-index: 2;
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  width: 100%;
+  height: var(--gp-h);
+  padding: 0 13px;
+  margin: 0;
+  border: 0;                               /* 边框属于外壳，按钮本身不画边 */
+  background: none;
+  color: var(--gp-ink);
+  font: inherit;
+  font-size: var(--gp-fs);
+  letter-spacing: .01em;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-appearance: none;
+  transition: height var(--gp-dur) var(--gp-ease);
+}
+
+/* 展开后标题段收紧，空间让给正文；顶部仍然不动 */
+.gp.is-open .gp-btn{ height: var(--gp-oh); }
+
+/* 竖排（下拉用）：小标题在上，值在下 */
+.gp[data-layout="stack"] .gp-btn{
+  flex-direction: column; gap: 2px; padding: 0 16px;
+}
+.gp[data-layout="stack"] .gp-kicker{ font-size: 9.5px; margin: 0; }
+.gp[data-layout="stack"] .gp-value{ font-size: 12.5px; }
+
+.gp-kicker{
+  font-size: 10px; letter-spacing: .13em; text-transform: uppercase;
+  color: rgba(255,252,244,.50);
+  margin: 0 0 6px;
+  white-space: nowrap;
+}
+.gp-value{
+  font-size: 12px; color: rgba(255,252,244,.92);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+}
+.gp-label{ white-space: nowrap; }
+
+/* ---------- 5. 壳内的身体：0fr → 1fr，高度自然生长 ---------- */
+.gp-body{
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--gp-dur) var(--gp-ease);
+}
+.gp-body > .gp-inner{ min-height: 0; overflow: hidden; }
+.gp.is-open .gp-body{ grid-template-rows: 1fr; }
+
+.gp-panel{
+  padding: 2px 15px 16px;
+  opacity: 0;
+  visibility: hidden;                        /* 收起时里面的选项不能被 Tab 聚焦 */
+  transform: translateY(-4px);
+  transition:
+    opacity .18s ease,
+    transform .3s var(--gp-ease),
+    visibility 0s linear .22s;
+}
+.gp.is-open .gp-panel{
+  opacity: 1; visibility: visible;
+  transform: none;
+  transition:
+    opacity .26s ease .08s,
+    transform .34s var(--gp-ease) .04s,
+    visibility 0s linear 0s;
+}
+
+/* ---------- 6. 状态 ---------- */
+.gp:hover:not(.is-open) .gp-shell{ transform: translateY(-2px); }
+.gp:active:not(.is-open) .gp-shell{ transform: translateY(0) scale(.985); }
+.gp:focus-within .gp-shell{
+  box-shadow:
+    inset 0 1px 0 var(--gp-hi),
+    inset 0 0 0 2px color-mix(in srgb, var(--gp-accent) 60%, transparent),
+    0 14px 34px -14px rgba(0,0,0,.62);
+}
+
+/* 选中 */
+.gp.is-on{
+  --gp-fill: color-mix(in srgb, var(--gp-accent) 26%, rgba(255,252,244,.10));
+  --gp-rim:  color-mix(in srgb, var(--gp-accent) 46%, rgba(255,252,244,.22));
+}
+.gp.is-on .gp-shell{
+  box-shadow:
+    inset 0 1px 0 rgba(255,252,244,.68),
+    inset 0 -1px 0 rgba(255,252,244,.14),
+    inset 1px 0 0 rgba(255,252,244,.14),
+    inset -1px 0 0 rgba(255,252,244,.14),
+    0 16px 38px -14px color-mix(in srgb, var(--gp-accent) 72%, transparent);
+}
+
+/* 展开时抬到最上层，压过同级与后续内容 */
+.gp.is-open{ z-index: 60; }
+.gp.is-open .gp-shell{
+  width: var(--gp-ow);
+  border-radius: var(--gp-or);
+  box-shadow:
+    inset 0 1px 0 var(--gp-hi),
+    inset 0 -1px 0 rgba(255,252,244,.12),
+    inset 1px 0 0 rgba(255,252,244,.10),
+    inset -1px 0 0 rgba(255,252,244,.10),
+    0 30px 64px -22px rgba(0,0,0,.78),
+    0 0 0 1px color-mix(in srgb, var(--gp-accent) 16%, transparent);
+}
+.gp.is-open .gp-btn{ cursor: default; }
+.gp.is-open .gp-dot{ opacity: 0; }        /* 展开时角标让位给选项里的对勾 */
+
+/* 选中角标 */
+.gp-dot{
+  position: absolute; top: 9px; right: 11px; z-index: 4;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(255,252,244,.6),
+              0 0 10px 2px color-mix(in srgb, var(--gp-accent) 85%, transparent);
+  opacity: 0; transform: scale(.4);
+  transition: opacity .2s ease, transform .24s var(--gp-ease);
+  pointer-events: none;
+}
+.gp.is-on .gp-dot{ opacity: 1; transform: scale(1); }
+
+/* 图标 */
+.gp-ico{
+  font-size: calc(var(--gp-fs) + 2px); line-height: 1;
+  text-shadow: 0 0 14px color-mix(in srgb, var(--gp-accent) 90%, transparent),
+               0 1px 2px rgba(0,0,0,.35);
+}
+.gp-ico--plain{ text-shadow: none; }
+.gp-ico--ring{
+  display: grid; place-items: center;
+  width: 26px; height: 26px; border-radius: 50%;
+  font-size: 13px; text-shadow: none;
+  border: 1px solid color-mix(in srgb, var(--gp-accent) 55%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255,252,244,.4),
+              0 0 12px -2px color-mix(in srgb, var(--gp-accent) 70%, transparent);
+}
+
+/* ---------- 7. 选项 ---------- */
+.gp-options{ display: flex; flex-direction: column; gap: 2px; }
+
+.gp-opt{
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; padding: 8px 10px;
+  border: 1px solid transparent; border-radius: 10px;
+  background: transparent; color: var(--gp-ink);
+  font: inherit; font-size: 12px; text-align: left;
+  cursor: pointer;
+  transition: background .16s ease, border-color .16s ease;
+}
+.gp-opt:hover{ background: rgba(255,252,244,.10); }
+.gp-opt .gp-opt-dot{
+  flex: 0 0 auto; width: 5px; height: 5px; border-radius: 50%;
+  background: currentColor; opacity: .45;
+  transition: opacity .16s, box-shadow .16s;
+}
+.gp-opt[aria-checked="true"]{
+  background: color-mix(in srgb, var(--gp-accent) 22%, transparent);
+  border-color: color-mix(in srgb, var(--gp-accent) 45%, transparent);
+}
+.gp-opt[aria-checked="true"] .gp-opt-dot{
+  opacity: 1;
+  box-shadow: 0 0 8px 1px color-mix(in srgb, var(--gp-accent) 90%, transparent);
+}
+
+/* 说明文字 */
+.gp-desc{
+  margin: 0 0 11px;
+  font-size: 12px; line-height: 1.68;
+  color: rgba(255,252,244,.84);
+}
+.gp-desc:last-child{ margin-bottom: 0; }
+
+/* 确认按钮 */
+.gp-actions{ display: flex; gap: 8px; margin-top: 11px; }
+.gp-apply{
+  flex: 1; padding: 8px 10px; border-radius: 10px;
+  font: inherit; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  color: #07121a;
+  background: linear-gradient(150deg,
+    color-mix(in srgb, var(--gp-accent) 62%, #fff),
+    color-mix(in srgb, var(--gp-accent) 92%, #000 4%));
+  border: 1px solid color-mix(in srgb, var(--gp-accent) 55%, #fff);
+  box-shadow: inset 0 1px 0 rgba(255,252,244,.65),
+              0 6px 18px -8px color-mix(in srgb, var(--gp-accent) 90%, transparent);
+}
+.gp-apply:hover{ filter: brightness(1.08); }
+
+/* ---------- 8. 通透度 ---------- */
+.gp[data-variant="tint"] { --gp-fill: color-mix(in srgb, var(--gp-accent) 16%, rgba(255,252,244,.10)); }
+.gp[data-variant="deep"] {
+  --gp-fill: color-mix(in srgb, var(--gp-accent) 26%, rgba(10,12,18,.34));
+  --gp-rim:  color-mix(in srgb, var(--gp-accent) 30%, rgba(255,252,244,.24));
+}
+
+/* ---------- 9. 浅色背景 ---------- */
+.gp-group[data-theme="light"]{
+  --gp-fill: rgba(255,252,244,.58);
+  --gp-rim:  rgba(255,252,244,.80);
+  --gp-hi:   rgba(255,252,244,.95);
+  --gp-ink:  #0b1220;
+}
+.gp-group[data-theme="light"] .gp-kicker{ color: rgba(11,18,32,.55); }
+.gp-group[data-theme="light"] .gp-value{ color: #0b1220; }
+.gp-group[data-theme="light"] .gp-desc{ color: rgba(11,18,32,.80); }
+.gp-group[data-theme="light"] .gp-shell::after{
+  background: linear-gradient(180deg, transparent,
+    color-mix(in srgb, var(--gp-accent) 10%, rgba(255,252,244,.55)));
+}
+.gp-group[data-theme="light"] .gp-opt:hover{ background: rgba(11,18,32,.07); }
+
+/* ---------- 10. 少动效 ---------- */
+@media (prefers-reduced-motion: reduce){
+  .gp-shell, .gp-body, .gp-panel, .gp-dot{ transition-duration: .01ms !important; }
+  .gp:hover:not(.is-open) .gp-shell{ transform: none; }
+}
+
+/* =========================================================
+   11. gh-radar 适配层
+   ---------------------------------------------------------
+   原组件默认是「深底 + 白字」的演示环境。这里只把 token 接到
+   radar 自己的调色板（--surface / --line / --text / --accent），
+   并把重阴影收轻，让它落在浅色页面上不脏。
+   结构、行为、动画一律不动。
+   ========================================================= */
+.gp-group{
+  --gp-fill: rgba(255,252,244,.56);
+  --gp-rim:  rgba(255,252,244,.92);
+  --gp-hi:   #fff;
+  --gp-ink:  var(--text);
+  --gp-accent: var(--accent);
+  --gp-blur: 16px;
+  --gp-sat:  170%;
+  --gp-gap:  0;
+  padding: 0;
+  flex-wrap: nowrap;
+}
+.gp-group .gp-shell{
+  box-shadow:
+    inset 0 1px 0 rgba(255,252,244,.96),
+    inset 0 -1px 0 rgba(56,44,28,.05),
+    0 6px 18px -14px rgba(56,44,28,.45);
+}
+.gp-group .gp-shell::before{ opacity: .55; }
+.gp-group .gp-shell::after{
+  background: linear-gradient(180deg, transparent 0,
+    rgba(255,252,244,.62) 100%);
+}
+.gp-group .gp-kicker{ color: var(--text-2); font-size: 10px; letter-spacing: .06em; }
+.gp-group .gp-value{ color: var(--text); }
+.gp-group .gp-body{ position: relative; z-index: 1; }
+.gp-group .gp-panel{ padding: 2px 7px 9px; }
+.gp-group .gp-options{ gap: 1px; }
+.gp-group .gp-opt{ font-size: 11.5px; padding: 7px 8px; color: var(--text-2); white-space: nowrap; }
+
+/* 下拉指示：右下角一枚小箭头，展开时翻上去 */
+.gp-group .gp-btn::after{
+  content: ""; position: absolute; right: 12px; top: 50%;
+  width: 5px; height: 5px; margin-top: -4px;
+  border-right: 1.5px solid var(--dim);
+  border-bottom: 1.5px solid var(--dim);
+  transform: rotate(45deg);
+  transition: transform .3s cubic-bezier(.22,1,.36,1), margin-top .3s;
+}
+.gp-group .gp.is-open .gp-btn::after{ transform: rotate(225deg); margin-top: -1px; }
+.gp-group .gp-opt:hover{ background: rgba(56,44,28,.06); }
+.gp-group .gp-opt[aria-checked="true"]{ color: var(--text); }
+.gp-group .gp.is-open .gp-shell{
+  box-shadow:
+    inset 0 1px 0 rgba(255,252,244,.96),
+    inset 0 -1px 0 rgba(56,44,28,.05),
+    0 20px 44px -24px rgba(56,44,28,.5);
+}
+
+html[data-theme="dark"] .gp-group{
+  --gp-fill: rgba(255,252,244,.07);
+  --gp-rim:  rgba(255,252,244,.16);
+  --gp-hi:   rgba(255,252,244,.34);
+  --gp-ink:  var(--text);
+  --gp-accent: var(--accent);
+}
+html[data-theme="dark"] .gp-group .gp-shell{
+  box-shadow:
+    inset 0 1px 0 rgba(255,252,244,.22),
+    0 10px 26px -18px #000;
+}
+html[data-theme="dark"] .gp-group .gp-shell::after{
+  background: linear-gradient(180deg, transparent 0, rgba(12,14,18,.6) 100%);
+}
+html[data-theme="dark"] .gp-group .gp-opt:hover{ background: rgba(255,252,244,.08); }
+
+/* ---------- 去掉蓝边 ----------
+   组件外壳原本有一圈沿对角走的 accent 蓝发丝边（::before 的 mask 渐变），
+   收起时看着像描了一道蓝线。这里整圈改成白色高光，只留明暗不留下颜色。
+   顺带把 focus / 展开 / 选中项里的蓝色描边一起换成中性玻璃色。 */
+.gp-group .gp-shell::before{
+  background: linear-gradient(135deg,
+    rgba(255,252,244,.95) 0%,
+    rgba(255,252,244,.62) 20%,
+    rgba(255,252,244,.08) 46%,
+    rgba(255,252,244,.46) 76%,
+    rgba(255,252,244,.88) 100%);
+  opacity: .7;
+}
+.gp-group .gp:focus-within .gp-shell{
+  box-shadow:
+    inset 0 1px 0 rgba(255,252,244,.96),
+    inset 0 0 0 1px rgba(255,252,244,.9),
+    0 8px 22px -18px rgba(56,44,28,.48);
+}
+.gp-group .gp.is-open .gp-shell{
+  box-shadow:
+    inset 0 1px 0 rgba(255,252,244,.96),
+    inset 0 -1px 0 rgba(56,44,28,.05),
+    0 20px 44px -24px rgba(56,44,28,.5),
+    0 0 0 1px rgba(255,252,244,.55);
+}
+.gp-group .gp-dot{
+  background: var(--text);
+  box-shadow: 0 0 0 1px rgba(255,252,244,.9);
+}
+.gp-group .gp-opt[aria-checked="true"]{
+  background: rgba(56,44,28,.075);
+  border-color: rgba(56,44,28,.10);
+}
+.gp-group .gp-opt[aria-checked="true"] .gp-opt-dot{
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .gp-group .gp-shell::before{
+  background: linear-gradient(135deg,
+    rgba(255,252,244,.34) 0%,
+    rgba(255,252,244,.16) 20%,
+    rgba(255,252,244,.02) 46%,
+    rgba(255,252,244,.12) 76%,
+    rgba(255,252,244,.30) 100%);
+  opacity: .55;
+}
+html[data-theme="dark"] .gp-group .gp:focus-within .gp-shell{
+  box-shadow:
+    inset 0 1px 0 rgba(255,252,244,.26),
+    inset 0 0 0 1px rgba(255,252,244,.20),
+    0 10px 26px -18px #000;
+}
+html[data-theme="dark"] .gp-group .gp.is-open .gp-shell{
+  box-shadow:
+    inset 0 1px 0 rgba(255,252,244,.22),
+    0 30px 64px -26px #000,
+    0 0 0 1px rgba(255,252,244,.14);
+}
+html[data-theme="dark"] .gp-group .gp-opt[aria-checked="true"]{
+  background: rgba(255,252,244,.10);
+  border-color: rgba(255,252,244,.14);
+}
+
+/* 这两个是「下拉」，不是开关：选中后不要整块泛蓝，只把值写在按钮上 */
+.gp-group .gp[data-role="expand"].is-on{
+  --gp-fill: rgba(255,252,244,.60);
+  --gp-rim:  rgba(255,252,244,.92);
+}
+.gp-group .gp[data-role="expand"].is-on .gp-shell{
+  box-shadow:
+    inset 0 1px 0 rgba(255,252,244,.96),
+    inset 0 -1px 0 rgba(56,44,28,.05),
+    0 6px 18px -14px rgba(56,44,28,.45);
+}
+html[data-theme="dark"] .gp-group .gp[data-role="expand"].is-on{
+  --gp-fill: rgba(255,252,244,.07);
+  --gp-rim:  rgba(255,252,244,.16);
+}
+html[data-theme="dark"] .gp-group .gp[data-role="expand"].is-on .gp-shell{
+  box-shadow: inset 0 1px 0 rgba(255,252,244,.22), 0 10px 26px -18px #000;
+}
+
+/* 展开时把玻璃压厚一点：面板要盖在卡片上，透太多会看不清选项 */
+.gp-group .gp.is-open{ --gp-fill: rgba(255,252,244,.86); }
+html[data-theme="dark"] .gp-group .gp.is-open{ --gp-fill: rgba(30,26,21,.93); }
+
+/* 收起态不要悬停位移：这排控件就挨着统计文字，动一下会分散注意力 */
+.gp-group .gp:hover:not(.is-open) .gp-shell{ transform: none; }
+.gp-group .gp:active:not(.is-open) .gp-shell{ transform: none; }

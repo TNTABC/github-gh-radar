@@ -1,0 +1,3 @@
+# 本项目只用 Python 标准库就能跑（python server.py / python app.py）。
+# 下面这个依赖是可选的：装了才会开「原生窗口」；不装会自动退回浏览器应用窗口。
+pywebview>=4.4
