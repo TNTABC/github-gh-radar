@@ -1,0 +1,15 @@
+# 保证 Windows 启动器在任何平台检出都是 CRLF
+*.cmd text eol=crlf
+
+# 源码统一 LF
+*.py   text eol=lf
+*.js   text eol=lf
+*.css  text eol=lf
+*.html text eol=lf
+*.md   text eol=lf
+*.txt  text eol=lf
+
+# 二进制
+*.png binary
+*.ico binary
+*.zip binary

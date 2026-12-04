@@ -1,0 +1,13 @@
+# 运行产物
+.cache/
+__pycache__/
+*.pyc
+.appenv/
+*.log
+
+# 令牌（不要提交）
+.github_token
+.gitee_token
+
+# 本地发布说明（不上传）
+发布到GitHub.md

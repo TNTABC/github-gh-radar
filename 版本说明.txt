@@ -11,7 +11,7 @@ GH 雷达 · 分享版（不含模型）
 
 怎么开
 ------
-  1. 双击「启动-GH雷达.cmd」——自动找 pythonw / python / py，开了就是独立窗口；
+  1. 双击「start.cmd」——自动找 pythonw / python / py，开了就是独立窗口；
   2. 没装 Python 也能看：直接双击 index.html（120 条快照 + 在线翻译，资讯不可用）。
 
 怎么改
