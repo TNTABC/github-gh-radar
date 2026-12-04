@@ -1,10 +1,9 @@
 """gh-radar 本地服务
 
-一份进程干三件事：
+一份进程干两件事：
 1. 把当前文件夹当网页根目录（localhost 打开，浏览器才允许跨域调用本机模型）；
 2. /api/projects —— 服务端把 GitHub 搜索按 star 区间分段抓取，拼成 800+ 条，
-   存磁盘缓存并定时刷新，浏览器只读本地，既快又不浪费 API 额度；
-3. /api/news —— 抓取三个圈子的 RSS，解析后统一成 JSON 给前端用。
+   存磁盘缓存并定时刷新，浏览器只读本地，既快又不浪费 API 额度。
 
 只监听 127.0.0.1。可选：把 GitHub Token 写进同目录 .github_token（或环境变量
 GITHUB_TOKEN），匿名 60 次/小时会提升到 5000 次/小时。
@@ -12,7 +11,6 @@ GITHUB_TOKEN），匿名 60 次/小时会提升到 5000 次/小时。
 
 import json
 import os
-import html as htmlmod
 import re
 import socket
 import sys
@@ -21,7 +19,6 @@ import time
 import webbrowser
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
-from email.utils import parsedate_to_datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, urlparse
@@ -48,32 +45,11 @@ SEGMENTS = [
 ]
 RISING_Q = "created:>{} stars:>300"
 
-# 新闻源：name 会显示在卡片上
-NEWS_FEEDS = {
-    "ai": [
-        ("量子位", "https://www.qbitai.com/feed"),
-        ("InfoQ 中文", "https://www.infoq.cn/feed"),
-        ("Solidot", "https://www.solidot.org/index.rss"),
-        ("TechCrunch", "https://techcrunch.com/feed/"),
-    ],
-    "game": [
-        ("机核", "https://www.gcores.com/rss"),
-        ("indienova", "https://indienova.com/feed/"),
-        ("游研社", "https://www.yystv.cn/rss/feed"),
-    ],
-    "politics": [
-        ("中新网·国内", "http://www.chinanews.com.cn/rss/china.xml"),
-        ("中新网·国际", "http://www.chinanews.com.cn/rss/world.xml"),
-    ],
-}
-
 PROJECT_TTL = 20 * 60      # 缓存 20 分钟
-NEWS_TTL = 10 * 60
 AUTO_REFRESH = 25 * 60     # 后台自动刷新的间隔
 
 _lock = threading.Lock()
 _projects = {"data": None, "ts": 0, "busy": False, "remaining": None, "error": None}
-_news = {k: {"data": None, "ts": 0, "busy": False, "error": None} for k in NEWS_FEEDS}
 _last_auto_refresh = 0
 STOP = threading.Event()      # 桌面版关窗时会置位，让后台线程尽快收手
 
@@ -514,216 +490,9 @@ def get_gitee(force=False, max_age=GITEE_TTL):
     }
 
 
-# ---------------------------------------------------------------- RSS 新闻
-
-TAG_RE = re.compile(r"<[^>]+>")
-SPACE_RE = re.compile(r"[\s\u3000]+")
-
-
-def plain(html, limit=150):
-    """HTML 片段 → 纯文本。顺序很关键：先反转义再去标签，否则 &lt;div&gt; 会漏出来。"""
-    if not html:
-        return ""
-    t = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", html)
-    t = re.sub(r"(?is)<br\s*/?>", " ", t)
-    t = htmlmod.unescape(t)         # 实体统一交给标准库，&#038; &#8216; 这类才不会漏
-    t = TAG_RE.sub(" ", t)          # 反转义后可能又冒出标签，这里再清一次
-    t = SPACE_RE.sub(" ", t).strip()
-    # 去掉「中新网/中新社XX月XX日电 (记者 xxx)」这类电头，摘要更好读
-    t = re.sub(r"^\s*中新(?:网|社)[^。]{0,14}?电\s*(?:\([^)）]*\))?\s*", "", t)
-    return t[:limit]
-
-
-def pick(block, tag):
-    """取 <tag>…</tag> 或 <tag attr='…'/> 的内容（宽松，兼容 CDATA）。"""
-    m = re.search(rf"(?is)<{tag}[^>]*>(.*?)</{tag}>", block)
-    if m:
-        return m.group(1).strip()
-    return ""
-
-
-def pick_link(block):
-    m = re.search(r"(?is)<link[^>]*href=[\"']([^\"']+)[\"']", block)   # Atom
-    if m:
-        return m.group(1).strip()
-    m = re.search(r"(?is)<link[^>]*>(.*?)</link>", block)              # RSS 2.0
-    if m:
-        return m.group(1).strip()
-    return ""
-
-
-def strip_cdata(s):
-    s = s.strip()
-    if s.startswith("<![CDATA[") and s.endswith("]]>"):
-        s = s[9:-3]
-    return s.strip()
-
-
-def parse_time(s):
-    s = strip_cdata(s or "").strip()
-    if not s:
-        return None
-    try:
-        dt = parsedate_to_datetime(s)
-        if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
-        return dt
-    except Exception:
-        pass
-    for fmt in ("%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%dT%H:%M:%SZ", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d"):
-        try:
-            dt = datetime.strptime(s[:len(fmt) + 8], fmt)
-            return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
-        except Exception:
-            continue
-    try:
-        return datetime.fromisoformat(s.replace("Z", "+00:00"))
-    except Exception:
-        return None
-
-
-def parse_feed(xml_text, source):
-    """不依赖 XML 解析器：很多中文站点的 feed 并不严格合法，正则更耐操。"""
-    out = []
-    now_ts = datetime.now(timezone.utc).timestamp()
-    blocks = re.findall(r"(?is)<item\b.*?</item>", xml_text) or \
-             re.findall(r"(?is)<entry\b.*?</entry>", xml_text)
-    for b in blocks:
-        title = plain(strip_cdata(pick(b, "title")), 160)
-        if not title:
-            continue
-        url = pick_link(b)
-        if not url:
-            continue
-        when = parse_time(pick(b, "pubDate") or pick(b, "published")
-                          or pick(b, "updated") or pick(b, "dc:date"))
-        summ = plain(pick(b, "description") or pick(b, "summary")
-                     or pick(b, "content:encoded") or pick(b, "content"), 150)
-        if summ and summ[:20] == title[:20]:
-            summ = summ[len(title):].strip() or ""
-        # 有些源（InfoQ）的 description 只有一句“点击查看原文”，没有信息量，直接丢掉
-        if len(summ) < 8 or any(k in summ for k in ("点击查看原文", "阅读全文", "查看全文", "原文链接")):
-            summ = ""
-
-        ts = when.timestamp() if when else 0
-        # 少数源把本地时间当 GMT 发，会算到未来；钳到当前时间，免得显示“未来发布的新闻”
-        if ts > now_ts + 600:
-            ts = now_ts
-        out.append({
-            "title": title,
-            "url": url,
-            "source": source,
-            "time": datetime.fromtimestamp(ts, timezone.utc).isoformat(timespec="seconds") if ts else "",
-            "ts": ts,
-            "summary": summ,
-        })
-    return out
-
-
-def build_news(cat):
-    feeds = NEWS_FEEDS.get(cat)
-    if not feeds:
-        return
-    with _lock:
-        if _news[cat]["busy"]:
-            return
-        _news[cat]["busy"] = True
-    try:
-        items, errors = [], []
-
-        def run(feed):
-            name, url = feed
-            try:
-                raw, _ = http_get(url, timeout=20, headers={"Accept": "application/rss+xml,application/xml,text/xml,*/*"})
-                txt = raw.decode("utf-8", "ignore")
-                if "<item" not in txt.lower() and "<entry" not in txt.lower():
-                    return [], f"{name}: 不是 RSS"
-                return parse_feed(txt, name), None
-            except HTTPError as exc:
-                return [], f"{name}: HTTP {exc.code}"
-            except Exception as exc:
-                return [], f"{name}: {type(exc).__name__} {exc}"
-
-        # 串行抓：同域并发容易被反爬挡（中新网就是这样），源不多，串行慢不了多少
-        for feed in feeds:
-            got, err = run(feed)
-            items.extend(got)
-            if err:
-                errors.append(err)
-
-        seen, merged = set(), []
-        per_source = {}
-        for it in sorted(items, key=lambda x: x["ts"], reverse=True):
-            key = it["title"][:40]
-            if key in seen:
-                continue
-            # 单个来源最多 18 条，免得多产号把整页刷满
-            src = it["source"]
-            if per_source.get(src, 0) >= 18:
-                continue
-            seen.add(key)
-            per_source[src] = per_source.get(src, 0) + 1
-            it.pop("ts", None)
-            merged.append(it)
-
-        # 全部源都失手时（常见于被临时反爬），不要用空结果覆盖上一次的好数据
-        if not merged:
-            with _lock:
-                prev = _news[cat]["data"] or read_json(f"news-{cat}.json")
-            if prev and prev.get("items"):
-                with _lock:
-                    _news[cat]["error"] = "; ".join(errors) or "抓取为空，沿用上次结果"
-                log(f"[gh-radar] 资讯[{cat}]本次全败，沿用上次 {len(prev['items'])} 条：{errors}")
-                return
-
-        payload = {"generated": iso_now(), "cat": cat, "items": merged[:60],
-                   "errors": errors, "feeds": len(feeds)}
-        write_json(f"news-{cat}.json", payload)
-        with _lock:
-            _news[cat]["data"] = payload
-            _news[cat]["ts"] = time.time()
-            _news[cat]["error"] = "; ".join(errors) or None
-        log(f"[gh-radar] 资讯[{cat}]已更新：{len(merged)} 条" + (f"，失败：{errors}" if errors else ""))
-    except Exception as exc:
-        with _lock:
-            _news[cat]["error"] = str(exc)
-        log(f"[gh-radar] 抓取资讯[{cat}]失败：{exc}")
-    finally:
-        with _lock:
-            _news[cat]["busy"] = False
-
-
-def get_news(cat, force=False, max_age=NEWS_TTL):
-    feeds = NEWS_FEEDS.get(cat)
-    if not feeds:
-        return {"ok": False, "error": "未知分类", "items": []}
-    now = time.time()
-    with _lock:
-        data, ts, busy = _news[cat]["data"], _news[cat]["ts"], _news[cat]["busy"]
-    if data is None:
-        disk = read_json(f"news-{cat}.json")
-        if disk and disk.get("items"):
-            with _lock:
-                _news[cat]["data"] = disk
-                _news[cat]["ts"] = os.path.getmtime(cache_path(f"news-{cat}.json"))
-            data, ts = disk, _news[cat]["ts"]
-    if force or data is None or (now - ts) > max_age:
-        if not busy:
-            build_news(cat)
-        with _lock:
-            data = _news[cat]["data"] or data
-            ts = _news[cat]["ts"] or ts
-    if not data:
-        return {"ok": False, "error": _news[cat]["error"] or "暂无数据", "items": []}
-    return {"ok": True, "cat": cat, "generated": data.get("generated"),
-            "items": data.get("items", []), "errors": data.get("errors", []),
-            "age_sec": int(time.time() - ts),
-            "cached": (time.time() - ts) > max_age}
-
-
 # ---------------------------------------------------------------- 后台
 def auto_loop():
-    """启动后预热，之后定时刷新项目与资讯，让页面永远是新的。"""
+    """启动后预热，之后定时刷新项目，让页面永远是新的。"""
     global _last_auto_refresh
     time.sleep(1.5)
     try:
@@ -733,11 +502,6 @@ def auto_loop():
     if gitee_token():
         try:
             get_gitee()
-        except Exception:
-            pass
-    for cat in NEWS_FEEDS:
-        try:
-            get_news(cat)
         except Exception:
             pass
     while not STOP.wait(60):
@@ -751,8 +515,6 @@ def auto_loop():
             if time.time() - _last_auto_refresh > interval and not low_quota:
                 _last_auto_refresh = time.time()
                 threading.Thread(target=build_projects, daemon=True).start()
-            for cat in NEWS_FEEDS:
-                get_news(cat)
             if gitee_token():
                 try:
                     get_gitee()
@@ -808,10 +570,6 @@ class Handler(SimpleHTTPRequestHandler):
         if u.path == "/api/gitee/projects":
             return self.json_out(get_gitee(force=force))
 
-        if u.path == "/api/news":
-            cat = qs.get("cat", ["ai"])[0]
-            return self.json_out(get_news(cat, force=force))
-
         if u.path == "/api/status":
             with _lock:
                 return self.json_out({
@@ -819,8 +577,6 @@ class Handler(SimpleHTTPRequestHandler):
                     "projects": {"ts": _projects["ts"], "count": len((_projects["data"] or {}).get("items", [])),
                                  "busy": _projects["busy"], "remaining": _projects["remaining"],
                                  "error": _projects["error"]},
-                    "news": {k: {"ts": v["ts"], "error": v["error"],
-                                 "count": len((v["data"] or {}).get("items", []))} for k, v in _news.items()},
                     "token": bool(github_token()),
                     "gitee_token": bool(gitee_token()),
                     "gitee": {"ts": _gitee["ts"], "busy": _gitee["busy"],

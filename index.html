@@ -158,44 +158,17 @@
   .more button{padding:10px 26px;font-size:13.5px}
   .more .hint{color:var(--dim);font-size:12px}
 
-  /* ---------- 资讯视图 ---------- */
-  .newsbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
-  .newsbar .search{flex:1 1 220px;min-width:170px}
-  .newsbar .search input{padding:9px 12px}
-  .news{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
-  .ncard{
-    background:var(--surface);border:1px solid var(--line);border-radius:10px;
-    padding:13px 15px 14px;display:flex;flex-direction:column;gap:7px;
-    transition:border-color .15s,box-shadow .15s;
-  }
-  .ncard:hover{border-color:var(--line-2);box-shadow:0 2px 8px rgba(56,44,28,.07)}
-  .nhead{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--dim)}
-  .nsrc{color:var(--text-2);background:var(--surface-2);padding:1px 7px;border-radius:4px}
-  .ntime{margin-left:auto}
-  .ntitle{font-size:14px;font-weight:600;line-height:1.5;color:var(--text);
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .nsum{font-size:12.6px;color:var(--text-2);line-height:1.62;
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .nzh{font-size:12.6px;color:var(--text-2);line-height:1.6;border-left:2px solid var(--accent-line);padding-left:8px}
-  .ntr{font-size:11.5px;color:var(--accent);border-bottom:1px dashed var(--accent-line);cursor:pointer;align-self:flex-start}
-  .ncard.busy .ntr{color:var(--dim);border-color:var(--line-2)}
-  .empty.sm{padding:34px 20px;font-size:13px}
-
   @media (max-width:520px){
     .wrap{padding:18px 14px 104px}
     .grid{grid-template-columns:1fr}
-    .news{grid-template-columns:1fr}
     .token input{width:150px}
     header>div:first-child{flex:1 1 100%}
     .bar>div{width:100%}
     .bar #engine,.bar #sort{flex:1 1 46%}
-    .newsbar .search{flex:1 1 auto;min-width:150px}
-    .newsbar{gap:8px}
-    #newsRefresh{flex:0 0 auto}
   }
 
   /* flex 子项不设 min-width:0 会被内容撑开，小屏就会横向溢出 */
-  header>div,.bar>div,.newsbar>div{min-width:0}
+  header>div,.bar>div{min-width:0}
   body{overflow-x:hidden}
 
   /* ---------- 背景：顶部一层极淡的冷色晕染 ----------
@@ -338,7 +311,7 @@
   }
 
   /* ---------- 按钮：伪玻璃，不挂 blur ---------- */
-  #online,#zh,#refresh,#newsOpen,#theme,#newsBack,#newsRefresh,#saveToken,#loadMore{
+  #online,#zh,#refresh,#theme,#saveToken,#loadMore{
     border-radius:11px;
     background:linear-gradient(180deg,var(--g-fill-hi),var(--g-fill-lo));
     border:1px solid var(--g-rim);
@@ -346,23 +319,21 @@
     color:var(--text);
     transition:background .16s, border-color .16s, box-shadow .16s, transform .12s;
   }
-  #online:hover,#zh:hover,#refresh:hover,#newsOpen:hover,#theme:hover,
-  #newsBack:hover,#newsRefresh:hover,#saveToken:hover,#loadMore:hover{
+  #online:hover,#zh:hover,#refresh:hover,#theme:hover,
+  #saveToken:hover,#loadMore:hover{
     background:linear-gradient(180deg,rgba(255,252,244,.82),rgba(255,252,244,.56));
     border-color:var(--g-rim-hi);
     box-shadow:var(--g-inset), 0 12px 24px -20px rgba(56,44,28,.55);
   }
   html[data-theme="dark"] #online:hover,html[data-theme="dark"] #zh:hover,
-  html[data-theme="dark"] #refresh:hover,html[data-theme="dark"] #newsOpen:hover,
-  html[data-theme="dark"] #theme:hover,html[data-theme="dark"] #newsBack:hover,
-  html[data-theme="dark"] #newsRefresh:hover,html[data-theme="dark"] #saveToken:hover,
-  html[data-theme="dark"] #loadMore:hover{
+  html[data-theme="dark"] #refresh:hover,html[data-theme="dark"] #theme:hover,
+  html[data-theme="dark"] #saveToken:hover,html[data-theme="dark"] #loadMore:hover{
     background:linear-gradient(180deg,rgba(255,252,244,.15),rgba(255,252,244,.06));
     border-color:rgba(255,252,244,.22);
     box-shadow:var(--g-inset), 0 12px 26px -22px #000;
   }
-  #online:active,#zh:active,#refresh:active,#newsOpen:active,#theme:active,
-  #newsBack:active,#newsRefresh:active,#saveToken:active,#loadMore:active{
+  #online:active,#zh:active,#refresh:active,#theme:active,
+  #saveToken:active,#loadMore:active{
     transform:translateY(1px);
   }
 
@@ -388,7 +359,7 @@
   }
 
   /* 开关类按钮（中文说明）亮起时：更亮的白玻璃 + 深色字，不要蓝底 */
-  #zh.on,#newsOpen.on{
+  #zh.on{
     background:linear-gradient(180deg,rgba(255,252,244,.92),rgba(255,252,244,.66));
     border-color:var(--g-rim-hi);
     color:var(--text);
@@ -397,7 +368,7 @@
       0 8px 20px -18px rgba(56,44,28,.55),
       0 0 0 1px rgba(255,252,244,.55);
   }
-  html[data-theme="dark"] #zh.on,html[data-theme="dark"] #newsOpen.on{
+  html[data-theme="dark"] #zh.on{
     background:linear-gradient(180deg,rgba(255,252,244,.18),rgba(255,252,244,.08));
     border-color:rgba(255,252,244,.26);
     color:var(--text);
@@ -512,33 +483,6 @@
     border-color:rgba(255,252,244,.14);
   }
 
-  /* ---------- 资讯卡片 ---------- */
-  .ncard{
-    border-radius:14px;
-    background:linear-gradient(180deg,rgba(255,252,244,.70),rgba(255,252,244,.44));
-    border:1px solid rgba(255,252,244,.78);
-    box-shadow:
-      inset 0 1px 0 #fff,
-      0 10px 26px -24px rgba(56,44,28,.50);
-    transition:border-color .18s, box-shadow .18s, background .18s;
-  }
-  .ncard:hover{
-    background:linear-gradient(180deg,rgba(255,252,244,.84),rgba(255,252,244,.56));
-    border-color:#fff;
-    box-shadow:inset 0 1px 0 #fff, 0 18px 34px -26px rgba(56,44,28,.55);
-  }
-  html[data-theme="dark"] .ncard{
-    background:linear-gradient(180deg,rgba(255,252,244,.075),rgba(255,252,244,.030));
-    border-color:rgba(255,252,244,.10);
-    box-shadow:inset 0 1px 0 rgba(255,252,244,.10), 0 12px 28px -26px #000;
-  }
-  html[data-theme="dark"] .ncard:hover{
-    background:linear-gradient(180deg,rgba(255,252,244,.115),rgba(255,252,244,.045));
-    border-color:rgba(255,252,244,.19);
-    box-shadow:inset 0 1px 0 rgba(255,252,244,.15), 0 16px 32px -26px #000;
-  }
-  .nzh{border-left-color:var(--g-rim)}
-
   /* ---------- 空白态 ---------- */
   .empty{
     border:1px solid var(--g-rim);
@@ -608,9 +552,9 @@
   }
 
   @media (prefers-reduced-motion: reduce){
-    .card,.ncard,.chip,.seg .seg-pill{transition:none}
-    #online:active,#zh:active,#refresh:active,#newsOpen:active,#theme:active,
-    #newsBack:active,#newsRefresh:active,#saveToken:active,#loadMore:active{transform:none}
+    .card,.chip,.seg .seg-pill{transition:none}
+    #online:active,#zh:active,#refresh:active,#theme:active,
+    #saveToken:active,#loadMore:active{transform:none}
   }
 
   /* =========================================================
@@ -793,17 +737,6 @@
   .fx-leaving{opacity:0; transition:opacity .11s linear}
 
   footer{justify-content:flex-end; gap:0}
-
-  /* 切到资讯时，雷达专属的控件收起来，只留视图切换和主题 */
-  body.view-news .topbar .search,
-  body.view-news .topbar #online,
-  body.view-news .topbar #refresh,
-  body.view-news .ctrlbar #tabs,
-  body.view-news .ctrlbar #zh,
-  body.view-news .ctrlbar .gp-group,
-  body.view-news .ctrlbar .grow{display:none}
-  body.view-news .topbar #theme{margin-left:auto}
-  body.view-news .ctrlbar{margin-bottom:14px}
 
   @media (max-width:900px){
     /* 窄一点就让搜索独占第二行，别把它压成一条缝 */
@@ -1104,11 +1037,6 @@
   </header>
 
   <div class="ctrlbar">
-    <div class="seg" id="viewSeg" role="tablist">
-      <span class="seg-pill" aria-hidden="true"></span>
-      <button data-view="projects" class="on" role="tab">雷达</button>
-      <button data-view="news" role="tab">资讯</button>
-    </div>
     <div class="seg" id="tabs" role="tablist">
       <span class="seg-pill" aria-hidden="true"></span>
       <button data-tab="top" class="on" role="tab">总榜</button>
@@ -1240,26 +1168,6 @@
     </div>
     <span id="updated" hidden></span>
     <span id="srcBadge" class="badge" hidden></span>
-  </div>
-
-  <!-- ================= 资讯视图 ================= -->
-  <div id="viewNews" hidden>
-    <div class="newsbar">
-      <div class="seg" id="newsTabs" role="tablist">
-        <span class="seg-pill" aria-hidden="true"></span>
-        <button data-cat="ai" class="on" role="tab">AI 圈</button>
-        <button data-cat="game" role="tab">游戏圈</button>
-        <button data-cat="politics" role="tab">时政圈</button>
-      </div>
-      <div class="search">
-        <input id="newsQ" placeholder="过滤资讯标题">
-      </div>
-      <button id="newsRefresh" class="sm">刷新</button>
-    </div>
-    <div class="news" id="newsList"></div>
-    <div class="empty sm" id="newsEmpty" style="display:none">这个圈子暂时没有资讯</div>
-    <div class="empty sm" id="newsError" style="display:none"></div>
-    <div class="bottom slim"><div class="binfo"><span id="newsStat"></span></div></div>
   </div>
 
   </div>
@@ -2577,7 +2485,6 @@
 
   document.querySelectorAll('#tabs button').forEach(b => {
     b.onclick = () => {
-      if (!$('viewNews').hidden) closeNews();
       document.querySelectorAll('#tabs button').forEach(x => x.classList.remove('on'));
       b.classList.add('on');
       state.tab = b.dataset.tab;
@@ -3401,304 +3308,8 @@
       }, maxDelay + dur + 90);
     }
 
-    // 取容器顶部中间偏下一点：圆环停在这里，不会压住按钮上的文字
-    function contentPoint(box, dy){
-      if (!box) return { x: innerWidth / 2, y: innerHeight / 2 };
-      const r = box.getBoundingClientRect();
-      const y = Math.max(110, Math.min(innerHeight - 90, r.top + (dy == null ? 64 : dy)));
-      return { x: r.left + r.width / 2, y };
-    }
-
-    return { spin, stopSpin, ripple, wave, pointFrom, contentPoint, reduce };
+    return { spin, stopSpin, ripple, wave, pointFrom, reduce };
   })();
-
-  const wait = ms => new Promise(r => setTimeout(r, ms));
-
-  /* ================= 资讯（AI / 游戏 / 时政） ================= */
-
-  const NEWS_ZH_KEY = 'gh_radar_news_zh';
-  const CAT_NAME = { ai: 'AI 圈', game: '游戏圈', politics: '时政圈' };
-  let newsZh = {};
-  try { newsZh = JSON.parse(localStorage.getItem(NEWS_ZH_KEY)) || {}; } catch (e){ newsZh = {}; }
-  const newsState = { cat: 'ai', q: '', items: [], seq: 0, generated: '', loading: false, error: '' };
-
-  function newsAgo(iso){
-    if (!iso) return '';
-    const t = new Date(iso).getTime();
-    if (!t) return '';
-    const m = Math.round((Date.now() - t) / 60000);
-    if (m < 1) return '刚刚';
-    if (m < 60) return m + ' 分钟前';
-    const h = Math.round(m / 60);
-    if (h < 24) return h + ' 小时前';
-    const d = Math.round(h / 24);
-    if (d === 1) return '昨天';
-    if (d < 30) return d + ' 天前';
-    const dt = new Date(iso);
-    return `${dt.getMonth() + 1}-${String(dt.getDate()).padStart(2, '0')}`;
-  }
-
-  function newsCard(it){
-    const a = document.createElement('a');
-    a.className = 'ncard';
-    a.href = it.url;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    const key = trHash(it.title);
-    const zh = newsZh[key];
-    const needTr = !hasChinese(it.title);
-    a.innerHTML = `
-      <div class="nhead"><span class="nsrc">${esc(it.source || '来源')}</span>
-        <span class="ntime" title="${esc(it.time || '')}">${newsAgo(it.time)}</span></div>
-      <div class="ntitle">${esc(it.title)}</div>
-      ${it.summary ? `<div class="nsum">${esc(it.summary)}</div>` : ''}
-      ${zh ? `<div class="nzh">${esc(zh)}</div>` : ''}
-      ${needTr && !zh ? '<span class="ntr">译成中文</span>' : ''}`;
-
-    const tr = a.querySelector('.ntr');
-    if (tr) tr.onclick = async e => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (a.classList.contains('busy')) return;
-      a.classList.add('busy');
-      tr.textContent = '翻译中…';
-      try {
-        const got = await translateBatch([{ t: it.title }]);
-        const t = (got.zh || [])[0];
-        if (!t) throw new Error('空结果');
-        newsZh[key] = t;
-        try { localStorage.setItem(NEWS_ZH_KEY, JSON.stringify(newsZh)); } catch (err) {}
-        const div = document.createElement('div');
-        div.className = 'nzh';
-        div.textContent = t;
-        tr.replaceWith(div);
-      } catch (err){
-        tr.textContent = '翻译失败，点这里重试';
-        toast('翻译失败：' + (err.message || '引擎没响应'));
-      } finally {
-        a.classList.remove('busy');
-      }
-    };
-    return a;
-  }
-
-  function renderNews(){
-    const box = $('newsList');
-    box.innerHTML = '';
-    const q = newsState.q.trim().toLowerCase();
-    const items = newsState.items.filter(it =>
-      !q || it.title.toLowerCase().includes(q)
-         || (it.summary || '').toLowerCase().includes(q)
-         || (it.source || '').toLowerCase().includes(q));
-    const cat = CAT_NAME[newsState.cat] || '';
-    const srcs = new Set(newsState.items.map(x => x.source).filter(Boolean));
-
-    $('newsStat').textContent = newsState.loading
-      ? `正在抓取${cat}…`
-      : `${cat} · ${items.length} 条` + (q ? ` · 筛选「${newsState.q}」` : '');
-
-    $('newsError').style.display = (!newsState.loading && newsState.error) ? 'block' : 'none';
-    if (newsState.error) $('newsError').textContent = newsState.error;
-    $('newsEmpty').style.display = (!newsState.loading && !newsState.error && !items.length) ? 'block' : 'none';
-
-    if (newsState.loading && !newsState.items.length){
-      box.innerHTML = '<div class="empty sm" style="grid-column:1/-1">正在抓取…</div>';
-      return;
-    }
-    for (const it of items) box.appendChild(newsCard(it));
-  }
-
-  async function loadNews(cat, force){
-    const my = ++newsState.seq;
-    newsState.cat = cat;
-    newsState.loading = true;
-    newsState.error = '';
-    renderNews();
-    if (!HAS_SERVER){
-      newsState.loading = false;
-      newsState.error = IS_APP
-        ? '资讯需要本地服务：重启应用即可重新连接。'
-        : '资讯需要本地服务：请双击「打开排行榜.cmd」启动后再看。';
-      renderNews();
-      return;
-    }
-    let j = null;
-    try {
-      const res = await fetch(`/api/news?cat=${cat}${force ? '&force=1' : ''}`, { cache: 'no-store' });
-      j = await res.json();
-    } catch (e){
-      if (my !== newsState.seq) return;
-      newsState.loading = false;
-      newsState.error = '本地服务没连上，请确认启动窗口还开着。';
-      renderNews();
-      return;
-    }
-    if (my !== newsState.seq) return;
-    newsState.loading = false;
-    if (j && j.ok){
-      newsState.items = j.items || [];
-      newsState.generated = j.generated || '';
-      newsState.error = (j.items && j.items.length) ? '' : '这个圈子暂时没抓到内容，稍后再刷新试试';
-      if (force) toast(`${CAT_NAME[cat]} 已更新 ${newsState.items.length} 条`);
-    } else {
-      newsState.items = [];
-      newsState.error = (j && j.error) || '抓取失败';
-    }
-    renderNews();
-  }
-
-  function syncNewsTabs(){
-    document.querySelectorAll('#newsTabs button').forEach(x =>
-      x.classList.toggle('on', x.dataset.cat === newsState.cat));
-  }
-
-  /* 雷达 ⇄ 资讯：环先转起来，旧内容淡出 -> 换视图 -> 卡片从点击处向外扩散
-     注意：视图一换完就解锁，不等数据 —— 接口慢的时候不能把整个界面卡住。 */
-  let fxBusy = false;
-  let fxSeq = 0;               // 每次切换一个号，异步回来后发现号变了就作废
-  let pendingView = null;      // 动画期间又点了别的视图，收尾时补上
-
-  async function switchView(name){
-    const toNews = name === 'news';
-    if (toNews === !$('viewNews').hidden) return;   // 已经在这个视图
-    if (fxBusy){ pendingView = name; return; }
-    fxBusy = true;
-    const my = ++fxSeq;
-
-    const btn = document.querySelector(`#viewSeg button[data-view="${name}"]`);
-    const origin = FX.pointFrom(btn);          // 光圈从被点的玻璃片散开
-    const oldBox = toNews ? $('viewProjects') : $('viewNews');
-    const newBox = toNews ? $('viewNews') : $('viewProjects');
-
-    FX.spin(FX.contentPoint(oldBox));          // 圆环停在内容区顶部，不压文字
-    FX.ripple(origin);
-
-    oldBox.classList.add('fx-leaving');
-    await wait(95);
-    oldBox.classList.remove('fx-leaving');
-    oldBox.hidden = true;
-    newBox.hidden = false;
-
-    document.querySelectorAll('#viewSeg button').forEach(b =>
-      b.classList.toggle('on', b.dataset.view === name));
-    document.body.classList.toggle('view-news', toNews);
-    // 视图从 hidden 变可见后才能量到真实几何，滑块放到下一帧对齐
-    requestAnimationFrame(() => syncSeg($('viewSeg')));
-
-    if (toNews){
-      syncNewsTabs();
-      requestAnimationFrame(() => syncSeg($('newsTabs')));
-      try { history.replaceState(null, '', '#news/' + newsState.cat); } catch (e) {}
-    } else {
-      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-    }
-    window.scrollTo(0, 0);
-
-    fxBusy = false;                            // 视图已经换好，先解锁
-
-    if (pendingView && pendingView !== name){
-      const next = pendingView;
-      pendingView = null;
-      switchView(next);                        // 连点补偿：接着切到用户最后点的那个
-      return;
-    }
-    pendingView = null;
-
-    const list = $('newsList');
-    if (toNews){
-      if (!newsState.items.length){
-        list.classList.add('fx-await');
-        const t0 = performance.now();
-        await loadNews(newsState.cat, false);
-        if (my !== fxSeq){ list.classList.remove('fx-await'); return; }
-        const rest = 200 - (performance.now() - t0);
-        if (rest > 0) await wait(rest);
-        if (my !== fxSeq){ list.classList.remove('fx-await'); return; }
-      }
-      FX.wave(list, origin, { sel: '.ncard', cap: 220, dur: 330, speed: 2000 });
-    } else {
-      FX.wave($('grid'), origin, { cap: 250, dur: 340, speed: 2400 });
-    }
-    FX.stopSpin();
-  }
-  function openNews(){ switchView('news'); }
-  function closeNews(){ switchView('projects'); }
-
-  function applyHash(){
-    const h = (location.hash || '').replace(/^#\/?/, '');
-    if (h.startsWith('news')){
-      const cat = h.split('/')[1];
-      if (cat && CAT_NAME[cat]) newsState.cat = cat;
-      openNews();
-    }
-  }
-  window.addEventListener('hashchange', applyHash);
-
-  document.querySelectorAll('#viewSeg button').forEach(b => {
-    b.onclick = () => switchView(b.dataset.view);
-  });
-  document.querySelectorAll('#newsTabs button').forEach(b => {
-    b.onclick = async () => {
-      const cat = b.dataset.cat;
-      if (fxBusy) return;
-      if (cat === newsState.cat && !newsState.error) return;   // 就在这一圈，不重复抓
-
-      fxBusy = true;
-      const my = ++fxSeq;
-      const origin = FX.pointFrom(b);
-      FX.spin(FX.contentPoint($('newsList'), 46));
-      FX.ripple(origin, { duration: 520 });
-
-      const box = $('newsList');
-      box.classList.add('fx-leaving');          // 旧卡片先退场
-      await wait(100);
-      box.classList.remove('fx-leaving');
-      box.classList.add('fx-await');            // 压住，等新内容
-
-      newsState.cat = cat;
-      newsState.items = [];
-      document.querySelectorAll('#newsTabs button').forEach(x =>
-        x.classList.toggle('on', x.dataset.cat === cat));
-      syncSeg($('newsTabs'));
-      try { history.replaceState(null, '', '#news/' + cat); } catch (e) {}
-      fxBusy = false;                           // 圈子已经换好，别把界面锁在等数据上
-
-      const t0 = performance.now();
-      await loadNews(cat, false);
-      if (my !== fxSeq){ box.classList.remove('fx-await'); return; }
-      const rest = 210 - (performance.now() - t0);
-      if (rest > 0) await wait(rest);
-      if (my !== fxSeq){ box.classList.remove('fx-await'); return; }
-
-      FX.wave(box, origin, { sel: '.ncard', cap: 200, dur: 320, speed: 1900 });
-      FX.stopSpin();
-    };
-  });
-  let nqTimer = null;
-  $('newsQ').addEventListener('input', e => {
-    clearTimeout(nqTimer);
-    nqTimer = setTimeout(() => { newsState.q = e.target.value; renderNews(); }, 140);
-  });
-  $('newsRefresh').onclick = async () => {
-    if (fxBusy) return;
-    fxBusy = true;
-    const my = ++fxSeq;
-    const btn = $('newsRefresh');
-    const origin = FX.pointFrom(btn);
-    FX.spin(FX.contentPoint($('newsList'), 46));
-    fxBusy = false;
-    const t0 = performance.now();
-    await loadNews(newsState.cat, true);
-    if (my !== fxSeq) return;
-    const rest = 300 - (performance.now() - t0);
-    if (rest > 0) await wait(rest);
-    if (my !== fxSeq) return;
-    FX.wave($('newsList'), origin, { sel: '.ncard', cap: 200, dur: 300, speed: 1900 });
-    FX.stopSpin();
-  };
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !$('viewNews').hidden) closeNews();
-  });
 
   // 打开页面先读本地服务，拿不到再退回浏览器直连
   if (cached) {
@@ -3710,7 +3321,6 @@
      先用快照静默铺好（不放动画），圆环转起来；
      等本地服务第一次回包（或 900ms 兜底）再统一放一次进场。
      这样不会出现「动画放到一半，服务端数据回来把卡片整批换掉」的抽帧。 */
-  const startsInNews = /^#\/?news/.test(location.hash || '');
   const bootPt = (() => {
     const g = $('grid').getBoundingClientRect();
     return { x: g.left + g.width / 2, y: Math.max(120, g.top + 12) };
@@ -3722,7 +3332,7 @@
     bootEntered = true;
     FX.stopSpin();
     const grid = $('grid');
-    if (startsInNews || FX.reduce || $('viewProjects').hidden){
+    if (FX.reduce || $('viewProjects').hidden){
       grid.classList.remove('fx-await');
       return;
     }
@@ -3739,7 +3349,7 @@
   } else {
     render(true);
   }
-  if (!startsInNews && !FX.reduce && state.src !== 'ge'){
+  if (!FX.reduce && state.src !== 'ge'){
     $('grid').classList.add('fx-await');   // 先压住，等圆环转起来再一起放
     FX.spin(bootPt);
   }
@@ -3756,7 +3366,6 @@
     if (!ok && navigator.onLine) setTimeout(() => refreshAll(true), 400);
   });
 
-  applyHash();
 })();
 </script>
 </body>

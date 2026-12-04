@@ -1,10 +1,10 @@
 # GH 雷达
 
-**一个跑在自己电脑上的 GitHub 项目雷达。** 把 GitHub 搜索按 star 区间分段抓取，在本地聚合成 800+ 个项目的榜单——中文简介、四维筛选、跨榜搜索、收藏、RSS 资讯。不装模型、不用账号、不传任何数据。
+**一个跑在自己电脑上的 GitHub 项目雷达。** 把 GitHub 搜索按 star 区间分段抓取，在本地聚合成 800+ 个项目的榜单——中文简介、四维筛选、跨榜搜索、收藏。不装模型、不用账号、不传任何数据。
 
-<sub>GH Radar — a local-first GitHub project radar. 800+ repos with Chinese descriptions, filters, search and RSS. No account, no model weights, no data uploaded. MIT.</sub>
+<sub>GH Radar — a local-first GitHub project radar. 800+ repos with Chinese descriptions, filters, search and favorites. No account, no model weights, no data uploaded. MIT.</sub>
 
-| ⬇ **[下载 v1.0.0](https://github.com/TNTABC/github-gh-radar/releases/latest)** | ▶ **[30 秒跑起来](#30-秒跑起来)** | ✎ **[想改点什么](#想改点什么)** |
+| ⬇ **[下载 v1.1.0](https://github.com/TNTABC/github-gh-radar/releases/latest)** | ▶ **[30 秒跑起来](#30-秒跑起来)** | ✎ **[想改点什么](#想改点什么)** |
 | :---: | :---: | :---: |
 
 解压后双击 `start.cmd`，就是一个独立窗口。没装 Python 也能直接双击 `index.html`，看 120 条离线快照。
@@ -19,8 +19,8 @@
 
 | 方式 | 需要什么 | 你会得到 |
 | --- | --- | --- |
-| 双击 **`start.cmd`**（推荐） | Python 3.9+；想开原生窗口再装 `pywebview` | 独立窗口、无地址栏、800+ 项目、资讯可用 |
-| 直接双击 **`index.html`** | 只要浏览器 | 页面可用、120 条离线快照、在线翻译可用；**资讯和完整榜单不可用** |
+| 双击 **`start.cmd`**（推荐） | Python 3.9+；想开原生窗口再装 `pywebview` | 独立窗口、无地址栏、800+ 项目 |
+| 直接双击 **`index.html`** | 只要浏览器 | 页面可用、120 条离线快照、在线翻译可用；**完整榜单不可用** |
 | `python server.py` 后打开 `http://127.0.0.1:8899` | Python 3.9+ | 和第一种一样，只是开在浏览器标签里 |
 
 macOS / Linux 用 `python3 server.py`，然后访问 `http://127.0.0.1:8899`。
@@ -52,9 +52,6 @@ pip install pywebview
 **详情**
 点卡片右下角「详情」：中文译文 + 英文原文、全部 topics、STAR / FORK / 创建 / 更新 / 平台 / 类型，
 底部 `打开仓库`、`Releases`、`复制 clone 命令`、`收藏`。
-
-**资讯**
-AI 圈 / 游戏圈 / 时政圈三个 RSS 圈子，可关键词过滤、可刷新；英文标题可以一键翻成中文。
 
 **数据源**
 标题里的 `Hub` 是可点的，能在 `Hub`（GitHub）和 `EE`（Gitee）之间切换，整页数据跟着换。
@@ -115,7 +112,7 @@ ollama pull qwen3:8b
 所以没 Token 时服务端给请求排队（每次至少隔 6.2 秒，一轮约 55 秒），填了 Token 就不排队。
 撞上限流会按响应里的重置时间等待重试，不会把半截结果写进缓存。
 
-抓到的结果写在 `.cache/projects.json`，资讯写在 `.cache/news-*.json`，删掉就会重新抓。
+抓到的结果写在 `.cache/projects.json`，删掉就会重新抓。
 
 **离线兜底**：连不上时页面显示 `snapshot.js` 里的 120 个真实项目快照。
 
@@ -127,7 +124,7 @@ ollama pull qwen3:8b
 github-gh-radar/
 ├─ start.cmd             Windows 启动器（找 pythonw → python → py → 直接开网页）
 ├─ app.py                桌面窗口：起服务 + 原生窗口 + 单实例 + 记住窗口尺寸
-├─ server.py             本地服务：静态文件 + 项目聚合 + 资讯聚合 + 定时刷新
+├─ server.py             本地服务：静态文件 + 项目聚合 + 定时刷新
 ├─ index.html            整个界面（HTML + CSS + JS 都在里面，单文件）
 ├─ glass-picks.css       连体玻璃控件：形状 / 透明 / 动画变量 + 本项目适配层
 ├─ glass-picks.js        连体玻璃控件行为层，无依赖
@@ -136,7 +133,7 @@ github-gh-radar/
 ├─ radar.ico             应用图标
 ├─ requirements.txt      可选依赖（只列了 pywebview）
 ├─ tools/build-snapshot.js  重新抓快照（node tools/build-snapshot.js）
-└─ .cache/               运行时自动生成：projects.json / news-*.json / window.json / app.log
+└─ .cache/               运行时自动生成：projects.json / window.json / app.log
 ```
 
 ---
@@ -148,7 +145,6 @@ github-gh-radar/
 | 配色 / 圆角 / 阴影 | `index.html` 顶部 `:root`（深色在同一段 `html[data-theme="dark"]`），改 `--bg`、`--accent`、`--text` |
 | 每页显示多少条 | `index.html` 搜 `const PAGE = 60` |
 | 榜单分段、抓多少 | `server.py` 的 `SEGMENTS`、`RISING_Q` |
-| 资讯源 | `server.py` 的 `NEWS_FEEDS`（加一行 `("名字", "rss 地址")` 即可） |
 | 平台 / 类型的判定词 | `index.html` 的 `PLAT_RULES`、`CAT_RULES`、`CROSS_RE`、`LANG_PLAT` |
 | 内置译文 | `zh-cache.js`，按 `"English": "中文"` 加一行 |
 | 玻璃控件的尺寸 / 手感 | `glass-picks.css` 末尾「gh-radar 适配层」，或在标签上改 `--gp-w` / `--gp-h` |
@@ -163,7 +159,7 @@ github-gh-radar/
 
 ## 常见问题
 
-**只显示 120 条 / 资讯提示「需要本地服务」**
+**只显示 120 条**
 说明打开的是 `index.html`，没走本地服务。用 `start.cmd`，或 `python server.py` 后访问 `127.0.0.1:8899`。
 
 **窗口白屏**
@@ -187,5 +183,5 @@ MyMemory 免费额度就那么多。配个本机 Ollama 最省心；也可以把
 
 MIT License，见 `LICENSE`。可以自由使用、修改、商用、二次分发，保留版权声明即可。
 
-数据来自 GitHub、Gitee 与各资讯站的公开 RSS，使用请遵守各站点条款；
+项目数据来自 GitHub 与 Gitee 的公开接口，使用请遵守各站点条款；
 界面里的玻璃控件 `glass-picks` 随本项目一起提供，同样按 MIT 授权。
