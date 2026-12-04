@@ -1,5 +1,9 @@
 # GH 雷达 · 分享版
 
+> **GH Radar** — a local-first GitHub project radar. 800+ repositories aggregated on your own machine,
+> with Chinese descriptions, filters, search, favorites and RSS feeds.
+> No account, no model weights, no data uploaded. Python standard library + a single HTML file. MIT.
+
 一个**双击就能用、也可以随便改**的 GitHub 项目雷达：把 GitHub 搜索按 star 区间分段抓取，
 在本地聚合成 800+ 个项目的榜单，带搜索、筛选、收藏、详情和资讯。
 
@@ -18,7 +22,7 @@
 
 | 方式 | 需要什么 | 你会得到 |
 | --- | --- | --- |
-| 双击 **`启动-GH雷达.cmd`**（推荐） | Python 3.9+；想开原生窗口再装 `pywebview` | 独立窗口、无地址栏、800+ 项目、资讯可用 |
+| 双击 **`start.cmd`**（推荐） | Python 3.9+；想开原生窗口再装 `pywebview` | 独立窗口、无地址栏、800+ 项目、资讯可用 |
 | 直接双击 **`index.html`** | 只要浏览器 | 页面可用、120 条离线快照、在线翻译可用；**资讯和完整榜单不可用** |
 | `python server.py` 后打开 `http://127.0.0.1:8899` | Python 3.9+ | 和第一种一样，只是开在浏览器标签里 |
 
@@ -123,8 +127,8 @@ ollama pull qwen3:8b
 ## 目录结构
 
 ```
-GH雷达-分享版/
-├─ 启动-GH雷达.cmd       Windows 启动器（找 pythonw → python → py → 直接开网页）
+github-gh-radar/
+├─ start.cmd             Windows 启动器（找 pythonw → python → py → 直接开网页）
 ├─ app.py                桌面窗口：起服务 + 原生窗口 + 单实例 + 记住窗口尺寸
 ├─ server.py             本地服务：静态文件 + 项目聚合 + 资讯聚合 + 定时刷新
 ├─ index.html            整个界面（HTML + CSS + JS 都在里面，单文件）
@@ -163,7 +167,7 @@ GH雷达-分享版/
 ## 常见问题
 
 **只显示 120 条 / 资讯提示「需要本地服务」**
-说明打开的是 `index.html`，没走本地服务。用 `启动-GH雷达.cmd`，或 `python server.py` 后访问 `127.0.0.1:8899`。
+说明打开的是 `index.html`，没走本地服务。用 `start.cmd`，或 `python server.py` 后访问 `127.0.0.1:8899`。
 
 **窗口白屏**
 看 `.cache/app.log`；多半是 8899 端口被占，`server.py` 会自动往 8909 试，都占了就换一个。
