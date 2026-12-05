@@ -7,7 +7,7 @@
 | ⬇ **[下载 v1.2.0（zip）](https://github.com/TNTABC/github-gh-radar/releases/download/v1.2.0/gh-radar-v1.2.0.zip)** | ▶ **[30 秒跑起来](#30-秒跑起来)** | ✎ **[想改点什么](#想改点什么)** |
 | :---: | :---: | :---: |
 
-<sub>点按钮就是直接下 zip（不到 1 MB），不用再在页面里找 Download。想看版本说明、旧版本，或者只想 `git clone` 源码 → [Release 页面](https://github.com/TNTABC/github-gh-radar/releases)。</sub>
+<sub>点按钮直接下 zip（不到 1 MB），不用再在页面里找 Download。下不动或者只想拿源码，还有三条路：[Release 页面](https://github.com/TNTABC/github-gh-radar/releases)里同名附件、仓库首页 **Code → Download ZIP**、`git clone https://github.com/TNTABC/github-gh-radar.git`。</sub>
 
 解压后**文件夹里只有一个启动器：双击 `START-HERE.cmd`**，出来就是一个独立窗口，本地服务聚合 800+ 条。已经开着一个时再双击，只会把那个窗口叫到前面，不会开第二个。
 
