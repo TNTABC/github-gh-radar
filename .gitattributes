@@ -1,5 +1,7 @@
-# 保证 Windows 启动器在任何平台检出都是 CRLF
-*.cmd text eol=crlf
+# 启动器按「二进制」存，原样保留 CRLF：
+# 设成 text eol=crlf 时，仓库里存的是 LF，别人在网页上 Download ZIP 拿到的也是 LF，
+# 双击可能整段不执行，所以这里不让 git 转换。
+*.cmd -text
 
 # 源码统一 LF
 *.py   text eol=lf
