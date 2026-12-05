@@ -9,6 +9,8 @@
 
 <sub>点按钮直接下 zip（不到 1 MB），不用再在页面里找 Download。下不动或者只想拿源码，还有三条路：[Release 页面](https://github.com/TNTABC/github-gh-radar/releases)里同名附件、仓库首页 **Code → Download ZIP**、`git clone https://github.com/TNTABC/github-gh-radar.git`。</sub>
 
+<sub>国内网络访问 GitHub 慢的话，走 [Gitee 镜像](https://gitee.com/WSTNT/gh-project-radar)，点「克隆/下载」→ 下载 ZIP，内容一样。</sub>
+
 解压后**文件夹里只有一个启动器：双击 `START-HERE.cmd`**，出来就是一个独立窗口，本地服务聚合 800+ 条。已经开着一个时再双击，只会把那个窗口叫到前面，不会开第二个。
 
 没装 Python 也能直接双击 `index.html`：先铺 120 条离线快照，联网后浏览器自己分段抓 700 条左右（页面顶部有一行提示说明两者差别）。
