@@ -1015,6 +1015,29 @@
   @media (prefers-reduced-motion: reduce){
     .sheet,.src-pop{animation:none}
   }
+
+  /* ---------- 双击网页打开时的提示条 ---------- */
+  .runhint{
+    display:flex;gap:10px;align-items:flex-start;
+    margin:0 0 14px;padding:10px 12px 10px 13px;
+    font-size:12.6px;line-height:1.68;color:var(--text-2);
+    background:linear-gradient(180deg,rgba(255,252,244,.72),rgba(255,252,244,.46));
+    border:1px solid var(--g-rim);border-radius:11px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55);
+  }
+  html[data-theme="dark"] .runhint{
+    background:linear-gradient(180deg,rgba(255,252,244,.085),rgba(255,252,244,.035));
+    border-color:rgba(255,252,244,.12);
+    box-shadow:inset 0 1px 0 rgba(255,252,244,.08);
+  }
+  .runhint b{color:var(--text);font-weight:600}
+  .runhint code{font-size:12px;padding:1px 5px;border-radius:4px;background:rgba(120,100,70,.13);color:var(--text)}
+  html[data-theme="dark"] .runhint code{background:rgba(255,252,244,.12)}
+  .runhint .x{
+    margin-left:auto;flex:0 0 auto;border:0;background:none;cursor:pointer;
+    color:var(--dim);font-size:16px;line-height:1;padding:2px 4px;border-radius:6px;
+  }
+  .runhint .x:hover{color:var(--text);background:rgba(120,100,70,.10)}
 </style>
 <link rel="stylesheet" href="glass-picks.css">
 </head>
@@ -1035,6 +1058,12 @@
     <button id="refresh" title="重新抓取榜单"><span class="live-dot" id="liveDot"></span><span class="live-label" id="liveLabel">实时</span><span id="refreshText">刷新</span></button>
     <button id="theme" class="sm" title="切换浅色 / 深色">深色</button>
   </header>
+
+  <div class="runhint" id="runHint" hidden>
+    <div>你现在的打开方式是<b>双击网页</b>（浏览器直连）：能看约 700 个项目，但搜索次数受匿名限额，也没法定时更新。<br>
+      想要 <b>800+ 个、自动刷新、结果存在本地</b>，回到文件夹双击 <code>START-HERE.cmd</code>。</div>
+    <button type="button" class="x" id="runHintX" title="不再提示" aria-label="关闭提示">&times;</button>
+  </div>
 
   <div class="ctrlbar">
     <div class="seg" id="tabs" role="tablist">
@@ -3403,6 +3432,20 @@
     bootEnter();
     if (!ok && navigator.onLine) setTimeout(() => refreshAll(true), 400);
   });
+
+  /* 双击网页打开时，把「为什么不是完整版」说清楚，免得以为是抓取坏了 */
+  if (location.protocol === 'file:'){
+    let off = false;
+    try { off = localStorage.getItem('gh_radar_runhint_v1') === 'off'; } catch (e) {}
+    const hint = $('runHint');
+    if (hint && !off){
+      hint.hidden = false;
+      $('runHintX').onclick = () => {
+        hint.hidden = true;
+        try { localStorage.setItem('gh_radar_runhint_v1', 'off'); } catch (e) {}
+      };
+    }
+  }
 
 })();
 </script>

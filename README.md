@@ -4,10 +4,12 @@
 
 <sub>GH Radar — a local-first GitHub project radar. 800+ repos with Chinese descriptions, filters, search and favorites. No account, no model weights, no data uploaded. MIT.</sub>
 
-| ⬇ **[下载 v1.1.1](https://github.com/TNTABC/github-gh-radar/releases/latest)** | ▶ **[30 秒跑起来](#30-秒跑起来)** | ✎ **[想改点什么](#想改点什么)** |
+| ⬇ **[下载 v1.2.0](https://github.com/TNTABC/github-gh-radar/releases/latest)** | ▶ **[30 秒跑起来](#30-秒跑起来)** | ✎ **[想改点什么](#想改点什么)** |
 | :---: | :---: | :---: |
 
-解压后双击 `start.cmd`，就是一个独立窗口，本地服务聚合 800+ 条。没装 Python 也能直接双击 `index.html`：先铺 120 条离线快照，联网后浏览器自己分段抓 600+ 条。
+解压后**文件夹里只有一个启动器：双击 `START-HERE.cmd`**，出来就是一个独立窗口，本地服务聚合 800+ 条。已经开着一个时再双击，只会把那个窗口叫到前面，不会开第二个。
+
+没装 Python 也能直接双击 `index.html`：先铺 120 条离线快照，联网后浏览器自己分段抓 700 条左右（页面顶部有一行提示说明两者差别）。
 
 ![界面预览](preview.png)
 
@@ -19,8 +21,8 @@
 
 | 方式 | 需要什么 | 你会得到 |
 | --- | --- | --- |
-| 双击 **`start.cmd`**（推荐） | Python 3.9+；想开原生窗口再装 `pywebview` | 独立窗口、无地址栏、800+ 项目 |
-| 直接双击 **`index.html`** | 只要浏览器 | 页面可用、直连 GitHub 抓 600+ 条、在线翻译可用；受匿名搜索限额影响，不如本地服务稳 |
+| 双击 **`START-HERE.cmd`**（推荐） | Python 3.9+；想开原生窗口再装 `pywebview` | 独立窗口、无地址栏、800+ 项目 |
+| 直接双击 **`index.html`** | 只要浏览器 | 页面可用、直连 GitHub 抓 700 条左右、在线翻译可用；受匿名搜索限额影响，不如本地服务稳 |
 | `python server.py` 后打开 `http://127.0.0.1:8899` | Python 3.9+ | 和第一种一样，只是开在浏览器标签里 |
 
 macOS / Linux 用 `python3 server.py`，然后访问 `http://127.0.0.1:8899`。
@@ -122,7 +124,7 @@ ollama pull qwen3:8b
 
 ```
 github-gh-radar/
-├─ start.cmd             Windows 启动器（找 pythonw → python → py → 直接开网页）
+├─ START-HERE.cmd         唯一的启动器：双击就开窗口（找 pythonw → python → py → 开网页兜底）
 ├─ app.py                桌面窗口：起服务 + 原生窗口 + 单实例 + 记住窗口尺寸
 ├─ server.py             本地服务：静态文件 + 项目聚合 + 定时刷新
 ├─ index.html            整个界面（HTML + CSS + JS 都在里面，单文件）
@@ -160,7 +162,7 @@ github-gh-radar/
 ## 常见问题
 
 **只显示 120 条 / 直连抓取失败**
-说明打开的是 `index.html`，没走本地服务，而且浏览器直连 GitHub 被限流或断网。用 `start.cmd`，或 `python server.py` 后访问 `127.0.0.1:8899`；本地服务有缓存，不受浏览器匿名搜索限额影响。
+说明打开的是 `index.html`，没走本地服务，而且浏览器直连 GitHub 被限流或断网。用 `START-HERE.cmd`，或 `python server.py` 后访问 `127.0.0.1:8899`；本地服务有缓存，不受浏览器匿名搜索限额影响。
 
 **窗口白屏**
 看 `.cache/app.log`；多半是 8899 端口被占，`server.py` 会自动往 8909 试，都占了就换一个。
