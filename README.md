@@ -4,10 +4,10 @@
 
 <sub>GH Radar — a local-first GitHub project radar. 800+ repos with Chinese descriptions, filters, search and favorites. No account, no model weights, no data uploaded. MIT.</sub>
 
-| ⬇ **[下载 v1.1.0](https://github.com/TNTABC/github-gh-radar/releases/latest)** | ▶ **[30 秒跑起来](#30-秒跑起来)** | ✎ **[想改点什么](#想改点什么)** |
+| ⬇ **[下载 v1.1.1](https://github.com/TNTABC/github-gh-radar/releases/latest)** | ▶ **[30 秒跑起来](#30-秒跑起来)** | ✎ **[想改点什么](#想改点什么)** |
 | :---: | :---: | :---: |
 
-解压后双击 `start.cmd`，就是一个独立窗口。没装 Python 也能直接双击 `index.html`，看 120 条离线快照。
+解压后双击 `start.cmd`，就是一个独立窗口，本地服务聚合 800+ 条。没装 Python 也能直接双击 `index.html`：先铺 120 条离线快照，联网后浏览器自己分段抓 600+ 条。
 
 ![界面预览](preview.png)
 
@@ -20,7 +20,7 @@
 | 方式 | 需要什么 | 你会得到 |
 | --- | --- | --- |
 | 双击 **`start.cmd`**（推荐） | Python 3.9+；想开原生窗口再装 `pywebview` | 独立窗口、无地址栏、800+ 项目 |
-| 直接双击 **`index.html`** | 只要浏览器 | 页面可用、120 条离线快照、在线翻译可用；**完整榜单不可用** |
+| 直接双击 **`index.html`** | 只要浏览器 | 页面可用、直连 GitHub 抓 600+ 条、在线翻译可用；受匿名搜索限额影响，不如本地服务稳 |
 | `python server.py` 后打开 `http://127.0.0.1:8899` | Python 3.9+ | 和第一种一样，只是开在浏览器标签里 |
 
 macOS / Linux 用 `python3 server.py`，然后访问 `http://127.0.0.1:8899`。
@@ -159,8 +159,8 @@ github-gh-radar/
 
 ## 常见问题
 
-**只显示 120 条**
-说明打开的是 `index.html`，没走本地服务。用 `start.cmd`，或 `python server.py` 后访问 `127.0.0.1:8899`。
+**只显示 120 条 / 直连抓取失败**
+说明打开的是 `index.html`，没走本地服务，而且浏览器直连 GitHub 被限流或断网。用 `start.cmd`，或 `python server.py` 后访问 `127.0.0.1:8899`；本地服务有缓存，不受浏览器匿名搜索限额影响。
 
 **窗口白屏**
 看 `.cache/app.log`；多半是 8899 端口被占，`server.py` 会自动往 8909 试，都占了就换一个。

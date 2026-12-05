@@ -2833,10 +2833,22 @@
     r.title = ['重新抓取榜单', st, up].filter(Boolean).join(' · ');
   }
 
-  async function fetchList(q, sort){
+  // 直接双击 index.html 时没有本地服务，只能由浏览器自己分段抓。
+  // GitHub 单次搜索最多 100 条，所以按 star 区间拆开，拼出几百条。
+  const DIRECT_SEGMENTS = [
+    'stars:>50000',
+    'stars:20000..50000',
+    'stars:10000..20000',
+    'stars:5000..10000',
+    'stars:2000..5000',
+    'stars:1000..2000',
+    'stars:500..1000',
+  ];
+
+  async function fetchList(q, sort, per){
     const headers = { 'Accept': 'application/vnd.github+json' };
     if (token()) headers['Authorization'] = 'Bearer ' + token();
-    const res = await fetch(`https://api.github.com/search/repositories?q=${encodeURIComponent(q)}&sort=${sort}&order=desc&per_page=60`, { headers });
+    const res = await fetch(`https://api.github.com/search/repositories?q=${encodeURIComponent(q)}&sort=${sort}&order=desc&per_page=${per || 60}`, { headers });
     const remaining = res.headers.get('x-ratelimit-remaining');
     if (!res.ok){
       const body = await res.text();
@@ -2854,30 +2866,56 @@
     refreshAll._busy = true;
     const btn = $('refresh');
     const lbl = $('refreshText');
-    btn.disabled = true;
     const oldText = lbl.textContent;
-    lbl.textContent = '抓取中…';
+    btn.disabled = true;
     setBadge('更新中…', 'slow');
+
+    let top = [], rising = [], failed = 0, firstErr = null, remaining = null;
     try {
-      const since = new Date(Date.now() - 180 * 86400000).toISOString().slice(0, 10);
-      const a = await fetchList('stars:>20000', 'stars');
-      const b = await fetchList(`created:>${since} stars:>800`, 'stars');
-      state.data.top = a.items;
-      state.data.rising = b.items;
-      state.data.all = mergeAll(a.items, b.items);
+      // 串行抓 7 段：匿名每分钟 10 次搜索，留出余量给新星榜和在线搜索
+      for (let i = 0; i < DIRECT_SEGMENTS.length; i++){
+        lbl.textContent = `抓取 ${i + 1}/${DIRECT_SEGMENTS.length}…`;
+        try {
+          const a = await fetchList(DIRECT_SEGMENTS[i], 'stars', 100);
+          top.push(...a.items);
+          if (a.remaining != null) remaining = a.remaining;
+        } catch (e){
+          failed++;
+          if (!firstErr) firstErr = e;
+          if (/HTTP (403|429)/.test(e.message)) break;
+        }
+      }
+      top = mergeAll(top, []);
+
+      if (top.length){
+        const since = new Date(Date.now() - 180 * 86400000).toISOString().slice(0, 10);
+        try {
+          const b = await fetchList(`created:>${since} stars:>800`, 'stars', 100);
+          rising = b.items;
+          if (b.remaining != null) remaining = b.remaining;
+        } catch (e){
+          failed++;
+          if (!firstErr) firstErr = e;
+        }
+      }
+      if (!top.length) throw firstErr || new Error('没有抓到数据');
+
+      state.data.top = top;
+      state.data.rising = rising;
+      state.data.all = mergeAll(top, rising);
       const ts = Date.now();
-      saveCache(a.items, b.items);
+      saveCache(top, rising);
       afterData();
-      setBadge('在线数据', true);
+      setBadge(failed ? `在线数据（${failed} 段失败）` : '在线数据', true);
       $('updated').textContent = '更新于 ' + humanAgo(ts);
       syncRefreshTip();
-      $('online').title = '剩余额度 ' + (a.remaining ?? '?');
+      $('online').title = 'GitHub 搜索剩余额度 ' + (remaining ?? '?');
       render(true);
-      if (!silent) toast(`已更新 ${a.items.length + b.items.length} 个项目`);
+      if (!silent) toast(`已更新 ${top.length + rising.length} 个项目` + (failed ? `，${failed} 段失败` : ''));
     } catch (e){
       setBadge('离线数据', 'slow');
-      const hint = (e.message === 'HTTP 403')
-        ? '触发限流（匿名每小时 60 次），可填 Token 提升，或稍后再试'
+      const hint = /HTTP 403/.test(e.message)
+        ? '触发限流（匿名每分钟 10 次搜索），可填 Token 提升，或稍后再试'
         : (e.message + (e.body ? ' ' + e.body : ''));
       if (!silent) toast('刷新失败：' + hint, 5000);
       else toast('自动更新失败，正在使用本地缓存/快照', 3000);
